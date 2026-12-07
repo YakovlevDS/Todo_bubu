@@ -9,12 +9,14 @@
   <link rel="manifest" href="./manifest.json" />
   <title>Minimal Voice To-Do</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 600px;
       margin: 28px auto 40px;
       padding: 0 16px;
       color: #111;
+      background: #fff;
     }
     .banner {
       margin-bottom: 14px;
@@ -62,4 +64,307 @@
     input[type="time"] { width: 92px; padding: 6px; }
     button { cursor: pointer; }
     button:hover { background: #f5f5f5; }
-    button.active { background: #fee2
+    button.active { background: #fee2e2; border-color: #fca5a5; }
+    button.primary {
+      background: #111;
+      color: #fff;
+      border-color: #111;
+    }
+    button.primary:hover { background: #333; }
+    button.mic {
+      min-width: 42px;
+      font-size: 16px;
+    }
+    button.mic.listening {
+      background: #fee2e2;
+      border-color: #ef4444;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 0 0 4px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 14px;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    li.done .text {
+      text-decoration: line-through;
+      color: #999;
+    }
+    li .text { flex: 1; word-break: break-word; }
+    li .time {
+      font-size: 12px;
+      color: #666;
+      white-space: nowrap;
+    }
+    li button.del {
+      border: none;
+      background: transparent;
+      color: #bbb;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+    li button.del:hover { color: #ef4444; }
+    .empty {
+      text-align: center;
+      color: #aaa;
+      padding: 32px 0;
+      font-size: 14px;
+    }
+    .status {
+      font-size: 12px;
+      color: #666;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+    .status.error { color: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <svg viewBox="0 0 600 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="600" height="80" fill="#fff6f5"/>
+      <text x="24" y="48" font-family="system-ui,sans-serif" font-size="22" font-weight="600" fill="#111">Minimal Voice To-Do</text>
+      <text x="24" y="66" font-family="system-ui,sans-serif" font-size="12" fill="#888">Голосові нотатки · локально · без серверів</text>
+    </svg>
+  </div>
+
+  <div class="meta">
+    <span id="count">0 задач</span>
+    <div class="meta-actions">
+      <button type="button" id="clearDone" title="Видалити виконані">Очистити ✓</button>
+      <button type="button" id="clearAll" title="Видалити все">Очистити все</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <input type="text" id="taskInput" placeholder="Що потрібно зробити?" autocomplete="off" />
+    <input type="time" id="timeInput" />
+    <button type="button" class="mic" id="micBtn" title="Голосове введення">🎤</button>
+    <button type="button" class="primary" id="addBtn">Додати</button>
+  </div>
+
+  <div class="presets">
+    <button type="button" data-preset="Купити молоко">Молоко</button>
+    <button type="button" data-preset="Подзвонити">Подзвонити</button>
+    <button type="button" data-preset="Тренування">Тренування</button>
+    <button type="button" data-preset="Прочитати">Прочитати</button>
+    <button type="button" data-preset="Зустріч">Зустріч</button>
+  </div>
+
+  <div class="status" id="status"></div>
+  <ul id="list"></ul>
+  <div class="empty" id="empty">Поки що порожньо. Додайте задачу або скажіть її голосом.</div>
+
+  <script>
+    const STORAGE_KEY = "voice-todo-items-v1";
+    const listEl = document.getElementById("list");
+    const emptyEl = document.getElementById("empty");
+    const countEl = document.getElementById("count");
+    const statusEl = document.getElementById("status");
+    const taskInput = document.getElementById("taskInput");
+    const timeInput = document.getElementById("timeInput");
+    const micBtn = document.getElementById("micBtn");
+    const addBtn = document.getElementById("addBtn");
+
+    let items = load();
+    let recognition = null;
+    let listening = false;
+
+    function load() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function setStatus(msg, isError = false) {
+      statusEl.textContent = msg || "";
+      statusEl.classList.toggle("error", !!isError);
+    }
+
+    function render() {
+      listEl.innerHTML = "";
+      const open = items.filter(i => !i.done).length;
+      countEl.textContent = open === 1 ? "1 задача" : open + " задач";
+
+      if (items.length === 0) {
+        emptyEl.style.display = "block";
+        return;
+      }
+      emptyEl.style.display = "none";
+
+      items
+        .slice()
+        .sort((a, b) => Number(a.done) - Number(b.done) || (a.time || "").localeCompare(b.time || "") || a.created - b.created)
+        .forEach(item => {
+          const li = document.createElement("li");
+          if (item.done) li.classList.add("done");
+
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!item.done;
+          cb.addEventListener("change", () => {
+            item.done = cb.checked;
+            save();
+            render();
+          });
+
+          const text = document.createElement("span");
+          text.className = "text";
+          text.textContent = item.text;
+
+          const time = document.createElement("span");
+          time.className = "time";
+          time.textContent = item.time || "";
+
+          const del = document.createElement("button");
+          del.className = "del";
+          del.type = "button";
+          del.textContent = "×";
+          del.title = "Видалити";
+          del.addEventListener("click", () => {
+            items = items.filter(x => x.id !== item.id);
+            save();
+            render();
+          });
+
+          li.append(cb, text, time, del);
+          listEl.appendChild(li);
+        });
+    }
+
+    function addTask(text, time) {
+      text = (text || "").trim();
+      if (!text) return;
+      items.unshift({
+        id: uid(),
+        text,
+        time: time || timeInput.value || "",
+        done: false,
+        created: Date.now()
+      });
+      save();
+      taskInput.value = "";
+      timeInput.value = "";
+      render();
+      setStatus("Додано: " + text);
+    }
+
+    addBtn.addEventListener("click", () => addTask(taskInput.value, timeInput.value));
+    taskInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addTask(taskInput.value, timeInput.value);
+    });
+
+    document.querySelectorAll("[data-preset]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        taskInput.value = btn.dataset.preset;
+        taskInput.focus();
+      });
+    });
+
+    document.getElementById("clearDone").addEventListener("click", () => {
+      items = items.filter(i => !i.done);
+      save();
+      render();
+      setStatus("Виконані видалені");
+    });
+
+    document.getElementById("clearAll").addEventListener("click", () => {
+      if (!items.length || !confirm("Видалити всі задачі?")) return;
+      items = [];
+      save();
+      render();
+      setStatus("Список очищено");
+    });
+
+    // Voice recognition
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = "uk-UA";
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        listening = true;
+        micBtn.classList.add("listening");
+        setStatus("Слухаю…");
+      };
+      recognition.onend = () => {
+        listening = false;
+        micBtn.classList.remove("listening");
+      };
+      recognition.onerror = (e) => {
+        listening = false;
+        micBtn.classList.remove("listening");
+        setStatus("Помилка голосу: " + (e.error || "невідома"), true);
+      };
+      recognition.onresult = (e) => {
+        const transcript = Array.from(e.results)
+          .map(r => r[0].transcript)
+          .join(" ")
+          .trim();
+        if (transcript) {
+          taskInput.value = transcript;
+          addTask(transcript, timeInput.value);
+        } else {
+          setStatus("Нічого не розпізнано");
+        }
+      };
+
+      micBtn.addEventListener("click", () => {
+        if (listening) {
+          recognition.stop();
+          return;
+        }
+        try {
+          recognition.start();
+        } catch (err) {
+          setStatus("Не вдалося запустити мікрофон", true);
+        }
+      });
+    } else {
+      micBtn.disabled = true;
+      micBtn.title = "Голосове введення не підтримується";
+      setStatus("Голосове введення недоступне в цьому браузері");
+    }
+
+    // Service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    render();
+    taskInput.focus();
+  </script>
+</body>
+</html>
