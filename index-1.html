@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f0f12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Voice To-Do</title>
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --bg-soft: #ffffff;
+      --text: #14141a;
+      --muted: #6b6b76;
+      --border: #e4e4ea;
+      --accent: #6c5ce7;
+      --accent-2: #a29bfe;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --card-shadow: 0 10px 30px rgba(20, 20, 30, 0.08);
+      --card-lift: 0 18px 40px rgba(20, 20, 30, 0.14);
+      --radius: 16px;
+      --glass: rgba(255, 255, 255, 0.72);
+    }
+    [data-theme="dark"] {
+      --bg: #0f0f12;
+      --bg-soft: #1a1a22;
+      --text: #f2f2f7;
+      --muted: #9a9aa8;
+      --border: #2a2a35;
+      --accent: #8b7cff;
+      --accent-2: #b8b0ff;
+      --danger: #ff6b6b;
+      --success: #3dd68c;
+      --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --card-lift: 0 18px 40px rgba(0, 0, 0, 0.5);
+      --glass: rgba(26, 26, 34, 0.78);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      transition: background 0.35s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+    .topbar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      justify-content: flex-end; margin-bottom: 18px;
+    }
+    select, input, button {
+      font: inherit; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg-soft); color: var(--text); padding: 9px 12px; outline: none;
+    }
+    select, input { min-height: 42px; }
+    button { cursor: pointer; transition: transform 0.15s ease, background 0.2s, border-color 0.2s; }
+    button:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+    button:active { transform: scale(0.97); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none; color: #fff; font-weight: 600;
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent);
+    }
+    .btn-ghost { background: transparent; }
+    .btn-danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+    .composer {
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px; box-shadow: var(--card-shadow); margin-bottom: 16px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .row + .row { margin-top: 10px; }
+    #taskInput { flex: 1 1 220px; min-width: 160px; }
+    #presetSelect { flex: 1 1 100%; }
+    .interval { display: flex; align-items: center; gap: 6px; }
+    .interval input[type="time"] { width: 110px; padding: 8px 10px; }
+    .interval span { color: var(--muted); font-size: 13px; }
+    .mic { min-width: 44px; font-size: 18px; }
+    .mic.listening {
+      background: color-mix(in srgb, var(--danger) 18%, var(--bg-soft));
+      border-color: var(--danger); animation: pulse 1.1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 40%, transparent); }
+      50% { box-shadow: 0 0 0 8px transparent; }
+    }
+    .status { min-height: 18px; font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
+    .status.error { color: var(--danger); }
+    .list { display: flex; flex-direction: column; gap: 12px; perspective: 1200px; }
+    .card {
+      position: relative; background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 12px;
+      box-shadow: var(--card-shadow);
+      display: grid;
+      grid-template-columns: auto auto 1fr auto auto;
+      gap: 10px; align-items: center;
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s, background 0.2s;
+    }
+    body.fx-on .card { transform: rotateX(4deg) rotateY(-3deg); }
+    body.fx-on .card:hover {
+      transform: rotateX(0) rotateY(0) translateY(-4px) scale(1.01);
+      box-shadow: var(--card-lift);
+      border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    }
+    body.fx-off .card { transform: none !important; }
+    .card.done { opacity: 0.72; }
+    .card.done .task-text { text-decoration: line-through; color: var(--muted); }
+    .num {
+      width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center;
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, transparent);
+    }
+    .time-badge {
+      font-size: 12px; font-weight: 600; color: var(--muted);
+      background: color-mix(in srgb, var(--muted) 10%, transparent);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 9px; white-space: nowrap; min-width: 98px; text-align: center;
+    }
+    .time-badge.empty { opacity: 0.45; }
+    .task-text { word-break: break-word; line-height: 1.35; font-size: 15px; }
+    .card input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+    .del {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 18px; padding: 4px 8px; border-radius: 10px;
+    }
+    .del:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
+    .empty {
+      text-align: center; color: var(--muted); padding: 36px 12px;
+      border: 1px dashed var(--border); border-radius: var(--radius);
+      background: color-mix(in srgb, var(--bg-soft) 70%, transparent);
+    }
+    .footer {
+      margin-top: 18px; padding: 14px; border-radius: var(--radius);
+      border: 1px solid var(--border); background: var(--glass);
+      backdrop-filter: blur(12px); display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+    }
+    .stats { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+    .stats b { color: var(--text); }
+    .footer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .bubu-bg {
+      position: fixed; inset: auto -40px -60px auto;
+      width: min(320px, 55vw); height: min(320px, 55vw);
+      pointer-events: none; opacity: 0.2; z-index: 0;
+    }
+    [data-theme="dark"] .bubu-bg { opacity: 0.26; }
+    .wrap > * { position: relative; z-index: 1; }
+    @media (max-width: 560px) {
+      .card {
+        grid-template-columns: auto auto 1fr auto;
+        grid-template-areas:
+          "num time text del"
+          "check check text del";
+      }
+      .num { grid-area: num; }
+      .time-badge { grid-area: time; }
+      .task-text { grid-area: text; }
+      .card input[type="checkbox"] { grid-area: check; }
+      .del { grid-area: del; }
+    }
+  </style>
+</head>
+<body class="fx-on" data-theme="light">
+  <svg class="bubu-bg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#a29bfe"/><stop offset="100%" stop-color="#6c5ce7"/>
+      </linearGradient>
+      <linearGradient id="g2" x1="1" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fd79a8"/><stop offset="100%" stop-color="#e84393"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="145" cy="250" rx="70" ry="78" fill="url(#g1)"/>
+    <circle cx="122" cy="230" r="8" fill="#1a1a22"/>
+    <circle cx="168" cy="230" r="8" fill="#1a1a22"/>
+    <path d="M128 258c12 14 28 14 40 0" stroke="#1a1a22" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="110" cy="250" rx="12" ry="8" fill="#ff9ff3" opacity="0.55"/>
+    <ellipse cx="180" cy="250" rx="12" ry="8" fill="#ff9ff3" opacity="0.55"/>
+    <ellipse cx="270" cy="235" rx="62" ry="70" fill="url(#g2)"/>
+    <circle cx="250" cy="218" r="7" fill="#1a1a22"/>
+    <circle cx="290" cy="218" r="7" fill="#1a1a22"/>
+    <path d="M255 242c10 12 24 12 34 0" stroke="#1a1a22" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M200 140c0-12 10-20 20-20 8 0 14 5 16 12 2-7 8-12 16-12 10 0 20 8 20 20 0 22-36 42-36 42s-36-20-36-42z" fill="#ff7675" opacity="0.7"/>
+  </svg>
+
+  <div class="wrap">
+    <div class="topbar">
+      <select id="langSelect" title="Language"></select>
+      <button type="button" id="themeBtn">🌙</button>
+      <button type="button" id="fxBtn">3D: ON</button>
+    </div>
+
+    <div class="composer">
+      <div class="row">
+        <input type="text" id="taskInput" autocomplete="off" />
+        <div class="interval">
+          <input type="time" id="timeFrom" />
+          <span>—</span>
+          <input type="time" id="timeTo" />
+        </div>
+        <button type="button" class="mic" id="micBtn" title="Voice">🎤</button>
+        <button type="button" class="btn-primary" id="addBtn">+</button>
+      </div>
+      <div class="row">
+        <select id="presetSelect"></select>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty"></div>
+
+    <div class="footer">
+      <div class="stats" id="stats"></div>
+      <div class="footer-actions">
+        <button type="button" id="clearDone" class="btn-ghost"></button>
+        <button type="button" id="clearAll" class="btn-danger"></button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "voice-todo-v2";
+    const PREFS_KEY = "voice-todo-prefs-v2";
+
+    const I18N = {
+      uk: {
+        placeholder: "Що потрібно зробити?",
+        add: "Додати",
+        clearDone: "Очистити виконані",
+        clearAll: "Очистити все",
+        empty: "Порожньо. Додайте задачу або оберіть зі списку.",
+        open: "відкритих", done: "виконано", total: "всього",
+        listening: "Слухаю…", added: "Додано",
+        clearedDone: "Виконані видалені", clearedAll: "Список очищено",
+        confirmAll: "Видалити всі задачі?",
+        voiceErr: "Помилка голосу", noVoice: "Голос недоступний у цьому браузері",
+        fxOn: "3D: ON", fxOff: "3D: OFF", noTime: "без часу",
+        presets: ["Купити продукти","Молоко","Хліб","Овочі","Фрукти","Кава","Подзвонити мамі","Подзвонити другу","Написати повідомлення","Тренування","Пробіжка","Розтяжка","Йога","Прочитати книгу","Подивитися урок","Вивчити слова","Зустріч","Дзвінок по роботі","Відправити звіт","Прибрати кімнату","Помити посуд","Винести сміття","Прати","Оплатити рахунки","Перевірити пошту","Запланувати тиждень","Медитація","Прогулянка","Полити квіти","Приготувати вечерю","Зробити покупки онлайн","Записатися до лікаря","Перевірити дедлайни","Оновити резюме","Навчання 30 хв","Перевірити фінанси","Зарядка","Душ","Сніданок","Обід","Вечеря","Сон до 23:00"]
+      },
+      ru: {
+        placeholder: "Что нужно сделать?",
+        add: "Добавить",
+        clearDone: "Очистить выполненные",
+        clearAll: "Очистить всё",
+        empty: "Пусто. Добавьте задачу или выберите из списка.",
+        open: "открытых", done: "выполнено", total: "всего",
+        listening: "Слушаю…", added: "Добавлено",
+        clearedDone: "Выполненные удалены", clearedAll: "Список очищен",
+        confirmAll: "Удалить все задачи?",
+        voiceErr: "Ошибка голоса", noVoice: "Голос недоступен в этом браузере",
+        fxOn: "3D: ON", fxOff: "3D: OFF", noTime: "без времени",
+        presets: ["Купить продукты","Молоко","Хлеб","Овощи","Фрукты","Кофе","Позвонить маме","Позвонить другу","Написать сообщение","Тренировка","Пробежка","Растяжка","Йога","Прочитать книгу","Посмотреть урок","Выучить слова","Встреча","Рабочий звонок","Отправить отчёт","Убрать комнату","Помыть посуду","Вынести мусор","Стирка","Оплатить счета","Проверить почту","Спланировать неделю","Медитация","Прогулка","Полить цветы","Приготовить ужин","Онлайн-покупки","Записаться к врачу","Проверить дедлайны","Обновить резюме","Учёба 30 мин","Проверить финансы","Зарядка","Душ","Завтрак","Обед","Ужин","Сон до 23:00"]
+      },
+      en: {
+        placeholder: "What needs to be done?",
+        add: "Add",
+        clearDone: "Clear done",
+        clearAll: "Clear all",
+        empty: "Empty. Add a task or pick from the list.",
+        open: "open", done: "done", total: "total",
+        listening: "Listening…", added: "Added",
+        clearedDone: "Done items removed", clearedAll: "List cleared",
+        confirmAll: "Delete all tasks?",
+        voiceErr: "Voice error", noVoice: "Voice not available in this browser",
+        fxOn: "3D: ON", fxOff: "3D: OFF", noTime: "no time",
+        presets: ["Buy groceries","Milk","Bread","Vegetables","Fruit","Coffee","Call mom","Call a friend","Send a message","Workout","Run","Stretching","Yoga","Read a book","Watch a lesson","Learn words","Meeting","Work call","Send report","Clean room","Wash dishes","Take out trash","Laundry","Pay bills","Check email","Plan the week","Meditation","Walk","Water plants","Cook dinner","Online shopping","Book a doctor","Check deadlines","Update resume","Study 30 min","Check finances","Morning exercise","Shower","Breakfast","Lunch","Dinner","Sleep by 11pm"]
+      },
+      pl: {
+        placeholder: "Co trzeba zrobić?",
+        add: "Dodaj",
+        clearDone: "Usuń ukończone",
+        clearAll: "Wyczyść wszystko",
+        empty: "Pusto. Dodaj zadanie lub wybierz z listy.",
+        open: "otwartych", done: "ukończone", total: "łącznie",
+        listening: "Słucham…", added: "Dodano",
+        clearedDone: "Ukończone usunięte", clearedAll: "Lista wyczyszczona",
+        confirmAll: "Usunąć wszystkie zadania?",
+        voiceErr: "Błąd głosu", noVoice: "Głos niedostępny w tej przeglądarce",
+        fxOn: "3D: ON", fxOff: "3D: OFF", noTime: "bez czasu",
+        presets: ["Kupić zakupy","Mleko","Chleb","Warzywa","Owoce","Kawa","Zadzwonić do mamy","Zadzwonić do przyjaciela","Napisać wiadomość","Trening","Bieganie","Rozciąganie","Joga","Przeczytać książkę","Obejrzeć lekcję","Nauczyć się słów","Spotkanie","Rozmowa służbowa","Wysłać raport","Posprzątać pokój","Zmyć naczynia","Wynieść śmieci","Pranie","Opłacić rachunki","Sprawdzić maila","Zaplanować tydzień","Medytacja","Spacer","Podlać kwiaty","Ugotować kolację","Zakupy online","Umówić wizytę","Sprawdzić terminy","Zaktualizować CV","Nauka 30 min","Sprawdzić finanse","Ćwiczenia","Prysznic","Śniadanie","Obiad","Kolacja","Sen do 23:00"]
+      },
+      de: {
+        placeholder: "Was muss erledigt werden?",
+        add: "Hinzufügen",
+        clearDone: "Erledigte löschen",
+        clearAll: "Alles löschen",
+        empty: "Leer. Aufgabe hinzufügen oder aus Liste wählen.",
+        open: "offen", done: "erledigt", total: "gesamt",
+        listening: "Ich höre…", added: "Hinzugefügt",
+        clearedDone: "Erledigte entfernt", clearedAll: "Liste geleert",
+        confirmAll: "Alle Aufgaben löschen?",
+        voiceErr: "Sprachfehler", noVoice: "Sprache in diesem Browser nicht verfügbar",
+        fxOn: "3D: ON", fxOff: "3D: OFF", noTime: "ohne Zeit",
+        presets: ["Einkaufen","Milch","Brot","Gemüse","Obst","Kaffee","Mama anrufen","Freund anrufen","Nachricht schreiben","Training","Laufen","Dehnen","Yoga","Buch lesen","Lektion ansehen","Wörter lernen","Meeting","Arbeitsanruf","Bericht senden","Zimmer aufräumen","Geschirr spülen","Müll rausbringen","Wäsche","Rechnungen zahlen","E-Mails prüfen","Woche planen","Meditation","Spaziergang","Blumen gießen","Abendessen kochen","Online-Shopping","Arzttermin","Fristen prüfen","Lebenslauf aktualisieren","30 Min lernen","Finanzen prüfen","Sport","Dusche","Frühstück","Mittagessen","Abendessen","Schlaf bis 23:00"]
+      },
+      es: {
+        placeholder: "¿Qué hay que hacer?",
+        add: "Añadir",
+        clearDone: "Borrar hechas",
+        clearAll: "Borrar todo",
+        empty: "Vacío. Añade una tarea o elige de la lista.",
+        open: "abiertas", done: "hechas", total: "total",
+        listening: "Escuchando…", added: "Añadido",
+        clearedDone: "Hechas eliminadas", clearedAll: "Lista vaciada",
+        confirmAll: "¿Eliminar todas las tareas?",
+        voiceErr: "Error de voz", noVoice: "Voz no disponible en este navegador",
+        fxOn: "3D: ON", fxOff: "3D: OFF", noTime: "sin hora",
+        presets: ["Comprar comida","Leche","Pan","Verduras","Fruta","Café","Llamar a mamá","Llamar a un amigo","Enviar mensaje","Entrenar","Correr","Estiramientos","Yoga","Leer un libro","Ver una lección","Aprender palabras","Reunión","Llamada de trabajo","Enviar informe","Limpiar habitación","Lavar platos","Sacar basura","Lavandería","Pagar facturas","Revisar correo","Planificar la semana","Meditación","Paseo","Regar plantas","Cocinar cena","Compras online","Cita médica","Revisar plazos","Actualizar CV","Estudiar 30 min","Revisar finanzas","Ejercicio","Ducha","Desayuno","Almuerzo","Cena","Dormir antes de las 23"]
+      }
+    };
+
+    const LANG_LABELS = {
+      uk: "🇺🇦 Українська", ru: "🇷🇺 Русский", en: "🇬🇧 English",
+      pl: "🇵🇱 Polski", de: "🇩🇪 Deutsch", es: "🇪🇸 Español"
+    };
+    const VOICE_LANG = {
+      uk: "uk-UA", ru: "ru-RU", en: "en-US", pl: "pl-PL", de: "de-DE", es: "es-ES"
+    };
+
+    let items = [];
+    let prefs = { lang: "uk", theme: "light", fx: true };
+    let recognition = null;
+    let listening = false;
+
+    const el = {
+      list: document.getElementById("list"),
+      empty: document.getElementById("empty"),
+      stats: document.getElementById("stats"),
+      status: document.getElementById("status"),
+      taskInput: document.getElementById("taskInput"),
+      timeFrom: document.getElementById("timeFrom"),
+      timeTo: document.getElementById("timeTo"),
+      presetSelect: document.getElementById("presetSelect"),
+      micBtn: document.getElementById("micBtn"),
+      addBtn: document.getElementById("addBtn"),
+      langSelect: document.getElementById("langSelect"),
+      themeBtn: document.getElementById("themeBtn"),
+      fxBtn: document.getElementById("fxBtn"),
+      clearDone: document.getElementById("clearDone"),
+      clearAll: document.getElementById("clearAll")
+    };
+
+    function t() { return I18N[prefs.lang] || I18N.uk; }
+
+    function load() {
+      try { items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch { items = []; }
+      try {
+        const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        prefs = { ...prefs, ...p };
+      } catch {}
+    }
+    function saveItems() { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+    function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+    function setStatus(msg, isError = false) {
+      el.status.textContent = msg || "";
+      el.status.classList.toggle("error", !!isError);
+    }
+
+    function applyPrefs() {
+      document.body.dataset.theme = prefs.theme;
+      document.body.classList.toggle("fx-on", prefs.fx);
+      document.body.classList.toggle("fx-off", !prefs.fx);
+      el.themeBtn.textContent = prefs.theme === "dark" ? "☀️" : "🌙";
+      el.fxBtn.textContent = prefs.fx ? t().fxOn : t().fxOff;
+      document.documentElement.lang = prefs.lang;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = prefs.theme === "dark" ? "#0f0f12" : "#f4f5f7";
+    }
+
+    function fillLangSelect() {
+      el.langSelect.innerHTML = "";
+      Object.keys(LANG_LABELS).forEach(code => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = LANG_LABELS[code];
+        if (code === prefs.lang) opt.selected = true;
+        el.langSelect.appendChild(opt);
+      });
+    }
+
+    function fillPresets() {
+      const dict = t();
+      el.presetSelect.innerHTML = "";
+      const first = document.createElement("option");
+      first.value = "";
+      first.textContent = "— " + dict.placeholder + " —";
+      el.presetSelect.appendChild(first);
+      dict.presets.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        el.presetSelect.appendChild(opt);
+      });
+    }
+
+    function applyI18n() {
+      const dict = t();
+      el.taskInput.placeholder = dict.placeholder;
+      el.addBtn.textContent = dict.add;
+      el.clearDone.textContent = dict.clearDone;
+      el.clearAll.textContent = dict.clearAll;
+      el.empty.textContent = dict.empty;
+      el.fxBtn.textContent = prefs.fx ? dict.fxOn : dict.fxOff;
+      fillPresets();
+      if (recognition) recognition.lang = VOICE_LANG[prefs.lang] || "uk-UA";
+      render();
+    }
+
+    function formatInterval(from, to) {
+      if (!from && !to) return "";
+      if (from && to) return from + "–" + to;
+      return from || to;
+    }
+
+    function render() {
+      const dict = t();
+      el.list.innerHTML = "";
+      const open = items.filter(i => !i.done).length;
+      const done = items.filter(i => i.done).length;
+      el.stats.innerHTML =
+        "<span><b>" + open + "</b> " + dict.open + "</span>" +
+        "<span><b>" + done + "</b> " + dict.done + "</span>" +
+        "<span><b>" + items.length + "</b> " + dict.total + "</span>";
+
+      if (!items.length) {
+        el.empty.style.display = "block";
+        return;
+      }
+      el.empty.style.display = "none";
+
+      const sorted = items.slice().sort((a, b) =>
+        Number(a.done) - Number(b.done) ||
+        (a.from || "").localeCompare(b.from || "") ||
+        a.created - b.created
+      );
+
+      sorted.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "card" + (item.done ? " done" : "");
+
+        const num = document.createElement("div");
+        num.className = "num";
+        num.textContent = String(idx + 1);
+
+        const time = document.createElement("div");
+        time.className = "time-badge" + (item.from || item.to ? "" : " empty");
+        time.textContent = formatInterval(item.from, item.to) || dict.noTime;
+
+        const text = document.createElement("div");
+        text.className = "task-text";
+        text.textContent = item.text;
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!item.done;
+        cb.addEventListener("change", () => {
+          item.done = cb.checked;
+          saveItems();
+          render();
+        });
+
+        const del = document.createElement("button");
+        del.className = "del";
+        del.type = "button";
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          items = items.filter(x => x.id !== item.id);
+          saveItems();
+          render();
+        });
+
+        // num | time | text | checkbox | del  — time in front
+        card.append(num, time, text, cb, del);
+        el.list.appendChild(card);
+      });
+    }
+
+    function addTask(text) {
+      text = (text || "").trim();
+      if (!text) return;
+      items.unshift({
+        id: uid(),
+        text,
+        from: el.timeFrom.value || "",
+        to: el.timeTo.value || "",
+        done: false,
+        created: Date.now()
+      });
+      saveItems();
+      el.taskInput.value = "";
+      el.timeFrom.value = "";
+      el.timeTo.value = "";
+      el.presetSelect.value = "";
+      render();
+      setStatus(t().added + ": " + text);
+    }
+
+    el.addBtn.addEventListener("click", () => addTask(el.taskInput.value));
+    el.taskInput.addEventListener("keydown", e => {
+      if (e.key === "Enter") addTask(el.taskInput.value);
+    });
+    el.presetSelect.addEventListener("change", () => {
+      if (!el.presetSelect.value) return;
+      el.taskInput.value = el.presetSelect.value;
+      el.taskInput.focus();
+    });
+    el.clearDone.addEventListener("click", () => {
+      items = items.filter(i => !i.done);
+      saveItems();
+      render();
+      setStatus(t().clearedDone);
+    });
+    el.clearAll.addEventListener("click", () => {
+      if (!items.length || !confirm(t().confirmAll)) return;
+      items = [];
+      saveItems();
+      render();
+      setStatus(t().clearedAll);
+    });
+    el.langSelect.addEventListener("change", () => {
+      prefs.lang = el.langSelect.value;
+      savePrefs();
+      applyI18n();
+    });
+    el.themeBtn.addEventListener("click", () => {
+      prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+      savePrefs();
+      applyPrefs();
+    });
+    el.fxBtn.addEventListener("click", () => {
+      prefs.fx = !prefs.fx;
+      savePrefs();
+      applyPrefs();
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.interimResults = false;
+      recognition.continuous = false;
+      recognition.onstart = () => {
+        listening = true;
+        el.micBtn.classList.add("listening");
+        setStatus(t().listening);
+      };
+      recognition.onend = () => {
+        listening = false;
+        el.micBtn.classList.remove("listening");
+      };
+      recognition.onerror = (e) => {
+        listening = false;
+        el.micBtn.classList.remove("listening");
+        setStatus(t().voiceErr + ": " + (e.error || ""), true);
+      };
+      recognition.onresult = (e) => {
+        const transcript = Array.from(e.results).map(r => r[0].transcript).join(" ").trim();
+        if (transcript) {
+          el.taskInput.value = transcript;
+          addTask(transcript);
+        }
+      };
+      el.micBtn.addEventListener("click", () => {
+        if (listening) { recognition.stop(); return; }
+        try {
+          recognition.lang = VOICE_LANG[prefs.lang] || "uk-UA";
+          recognition.start();
+        } catch {
+          setStatus(t().voiceErr, true);
+        }
+      });
+    } else {
+      el.micBtn.disabled = true;
+      setStatus(t().noVoice);
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    load();
+    fillLangSelect();
+    applyPrefs();
+    applyI18n();
+    el.taskInput.focus();
+  </script>
+</body>
+</html>
