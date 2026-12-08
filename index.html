@@ -4,18 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>To-Do List — Бу-бу</title>
+    <title>План виконання завдань Бу-бу</title>
     <style>
         :root {
             --bg-color: #0f172a;
-            --card-bg: rgba(10, 15, 30, 0.24);
-            --card-border: rgba(255, 255, 255, 0.18);
+            --card-bg: rgba(15, 23, 42, 0.36);
+            --card-border: rgba(255, 255, 255, 0.24);
+            --item-bg: rgba(255, 255, 255, 0.16);
+            --item-border: rgba(255, 255, 255, 0.28);
             --text-main: #ffffff;
-            --text-secondary: #e2e8f0;
+            --text-secondary: #f1f5f9;
             --accent-color: #38bdf8;
-            --status-off-bg: rgba(220, 38, 38, 0.85);
+            --status-off-bg: rgba(220, 38, 38, 0.88);
             --status-off-border: #ef4444;
-            --donate-bg: rgba(15, 23, 42, 0.45);
+            --donate-bg: rgba(15, 23, 42, 0.52);
             --donate-border: #eab308;
             --donate-text: #fde047;
             --shadow-color: rgba(0, 0, 0, 0.75);
@@ -23,14 +25,16 @@
 
         [data-theme="light"] {
             --bg-color: #f8fafc;
-            --card-bg: rgba(255, 255, 255, 0.28);
-            --card-border: rgba(15, 23, 42, 0.16);
+            --card-bg: rgba(255, 255, 255, 0.45);
+            --card-border: rgba(15, 23, 42, 0.18);
+            --item-bg: rgba(255, 255, 255, 0.72);
+            --item-border: rgba(15, 23, 42, 0.16);
             --text-main: #0f172a;
             --text-secondary: #1e293b;
             --accent-color: #0284c7;
-            --status-off-bg: rgba(190, 18, 60, 0.9);
+            --status-off-bg: rgba(190, 18, 60, 0.92);
             --status-off-border: #9f1239;
-            --donate-bg: rgba(255, 255, 255, 0.55);
+            --donate-bg: rgba(255, 255, 255, 0.68);
             --donate-border: #d97706;
             --donate-text: #92400e;
             --shadow-color: rgba(0, 0, 0, 0.18);
@@ -49,7 +53,7 @@
             align-items: center;
             min-height: 100vh;
             background-color: var(--bg-color);
-            background-image: linear-gradient(rgba(8, 12, 24, 0.35), rgba(8, 12, 24, 0.35)), url('bg.webp');
+            background-image: linear-gradient(rgba(8, 12, 24, 0.32), rgba(8, 12, 24, 0.32)), url('bg.webp');
             background-size: cover;
             background-position: center 20%;
             background-attachment: fixed;
@@ -66,10 +70,10 @@
         .container {
             position: relative;
             width: 100%;
-            max-width: 560px;
+            max-width: 580px;
             background: var(--card-bg);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             padding: 28px;
             border-radius: 30px;
             border: 1px solid var(--card-border);
@@ -98,7 +102,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .controls-right {
@@ -106,20 +110,21 @@
             gap: 10px;
         }
 
-        select, button {
+        select, button, input[type="time"] {
             padding: 10px 14px;
             border-radius: 16px;
             border: 1px solid var(--card-border);
-            background: rgba(0, 0, 0, 0.32);
+            background: rgba(15, 23, 42, 0.42);
             color: var(--text-main);
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
         }
 
         [data-theme="light"] select,
-        [data-theme="light"] button {
-            background: rgba(255, 255, 255, 0.45);
+        [data-theme="light"] button,
+        [data-theme="light"] input[type="time"] {
+            background: rgba(255, 255, 255, 0.65);
         }
 
         select option {
@@ -140,25 +145,34 @@
             margin: 0 0 18px 0;
         }
 
-        .panda-sticker {
-            width: 44px;
-            height: 44px;
+        .sticker-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
             flex-shrink: 0;
-            filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
         }
 
         h1 {
             text-align: center;
             margin: 0;
-            font-size: 30px;
+            font-size: 26px;
             font-weight: 900;
             text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
         }
 
         .todo-form {
             display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .form-top-row {
+            display: flex;
             gap: 8px;
-            margin-bottom: 12px;
         }
 
         .todo-input {
@@ -167,20 +181,46 @@
             padding: 14px 16px;
             border-radius: 16px;
             border: 1px solid var(--card-border);
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(255, 255, 255, 0.16);
             color: var(--text-main);
             font-size: 16px;
             font-weight: 600;
             outline: none;
+            cursor: text;
         }
 
         [data-theme="light"] .todo-input {
-            background: rgba(255, 255, 255, 0.52);
+            background: rgba(255, 255, 255, 0.75);
         }
 
         .todo-input::placeholder {
             color: var(--text-secondary);
             opacity: 0.85;
+        }
+
+        .time-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .time-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .time-input {
+            padding: 9px 12px;
+            font-size: 14px;
+            cursor: text;
+        }
+
+        .btn-clear-time {
+            padding: 9px 12px;
+            font-size: 13px;
+            border-radius: 14px;
         }
 
         .btn-mic {
@@ -195,7 +235,7 @@
         }
 
         .btn-mic.listening {
-            background: rgba(239, 68, 68, 0.85);
+            background: rgba(239, 68, 68, 0.88);
             border-color: #fca5a5;
             color: #ffffff;
         }
@@ -273,17 +313,12 @@
             align-items: center;
             justify-content: space-between;
             gap: 12px;
-            padding: 16px 18px;
+            padding: 15px 18px;
             margin-bottom: 12px;
             border-radius: 18px;
-            background: rgba(0, 0, 0, 0.28);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-        }
-
-        [data-theme="light"] .todo-item {
-            background: rgba(255, 255, 255, 0.42);
-            border-color: rgba(15, 23, 42, 0.16);
+            background: var(--item-bg);
+            border: 1px solid var(--item-border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
         }
 
         .todo-main {
@@ -303,8 +338,21 @@
             flex-shrink: 0;
         }
 
+        .todo-content {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .todo-time {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--accent-color);
+            letter-spacing: 0.3px;
+        }
+
         .todo-text {
-            font-size: 22px;
+            font-size: 21px;
             line-height: 1.25;
             font-weight: 900;
             letter-spacing: 0.2px;
@@ -313,11 +361,20 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.45));
+            filter: drop-shadow(0 2px 8px rgba(56, 189, 248, 0.4));
+        }
+
+        [data-theme="light"] .todo-text {
+            background: linear-gradient(90deg, #0369a1, #7e22ce, #be185d, #b45309, #047857, #0369a1);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: none;
         }
 
         body:not(.no-anim) .todo-text {
-            animation: taskGradientShift 5s ease infinite, taskGlowPulse 2.6s ease-in-out infinite alternate;
+            animation: taskGradientShift 5s ease infinite;
         }
 
         @keyframes taskGradientShift {
@@ -326,15 +383,10 @@
             100% { background-position: 0% 50%; }
         }
 
-        @keyframes taskGlowPulse {
-            0% { filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.45)); }
-            100% { filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.75)); }
-        }
-
-        .todo-item.done .todo-text {
+        .todo-item.done .todo-text,
+        .todo-item.done .todo-time {
             text-decoration: line-through;
-            opacity: 0.48;
-            filter: none;
+            opacity: 0.5;
             animation: none;
         }
 
@@ -363,15 +415,11 @@
             text-align: center;
             padding: 20px;
             border-radius: 16px;
-            background: rgba(0, 0, 0, 0.25);
-            border: 1px solid var(--card-border);
+            background: var(--item-bg);
+            border: 1px solid var(--item-border);
             color: var(--text-secondary);
             font-size: 17px;
             font-weight: 800;
-        }
-
-        [data-theme="light"] .empty-msg {
-            background: rgba(255, 255, 255, 0.45);
         }
 
         .action-container {
@@ -416,9 +464,9 @@
         }
 
         .btn-donate img {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
             object-fit: cover;
             flex-shrink: 0;
         }
@@ -447,13 +495,13 @@
             font-size: 16px;
             font-weight: 800;
             color: var(--text-main);
-            background: rgba(0, 0, 0, 0.35);
+            background: rgba(15, 23, 42, 0.45);
             border: 1px solid var(--accent-color);
             transition: all 0.3s ease;
         }
 
         [data-theme="light"] .btn-feedback {
-            background: rgba(255, 255, 255, 0.55);
+            background: rgba(255, 255, 255, 0.68);
             color: #0f172a;
         }
 
@@ -507,26 +555,24 @@
         </div>
 
         <div class="title-row">
-            <svg class="panda-sticker" viewBox="0 0 64 64" role="img" aria-label="Бу-бу">
-                <circle cx="16" cy="16" r="9.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="2.5"/>
-                <circle cx="48" cy="16" r="9.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="2.5"/>
-                <ellipse cx="32" cy="36" rx="22" ry="19" fill="#ffffff" stroke="#e2e8f0" stroke-width="2.5"/>
-                <ellipse cx="22.5" cy="35" rx="6.2" ry="7.8" transform="rotate(-14 22.5 35)" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-                <ellipse cx="41.5" cy="35" rx="6.2" ry="7.8" transform="rotate(14 41.5 35)" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
-                <circle cx="23" cy="34.5" r="2.6" fill="#0f172a"/>
-                <circle cx="41" cy="34.5" r="2.6" fill="#0f172a"/>
-                <circle cx="24" cy="33.5" r="1" fill="#ffffff"/>
-                <circle cx="42" cy="33.5" r="1" fill="#ffffff"/>
-                <ellipse cx="32" cy="41" rx="3.6" ry="2.4" fill="#334155"/>
-                <path d="M27.5 45.5 Q32 49.5 36.5 45.5" fill="none" stroke="#334155" stroke-width="2.3" stroke-linecap="round"/>
-            </svg>
-            <h1 id="main-title">Список завдань Бу-бу</h1>
+            <img src="bg1.png" alt="Бу-бу" class="sticker-badge">
+            <h1 id="main-title">План виконання завдань Бу-бу</h1>
+            <img src="bg1.png" alt="Ду-ду" class="sticker-badge">
         </div>
 
         <form class="todo-form" onsubmit="addTask(event)">
-            <input type="text" class="todo-input" id="todo-input" placeholder="Нове завдання..." required>
-            <button type="button" class="btn-mic" id="mic-btn" onclick="toggleVoiceInput()" title="Голосове введення" aria-label="Голосове введення">🎤</button>
-            <button type="submit" class="btn-add" id="add-btn">Додати</button>
+            <div class="form-top-row">
+                <input type="text" class="todo-input" id="todo-input" placeholder="Нове завдання..." required>
+                <button type="button" class="btn-mic" id="mic-btn" onclick="toggleVoiceInput()" title="Голосове введення" aria-label="Голосове введення">🎤</button>
+                <button type="submit" class="btn-add" id="add-btn">Додати</button>
+            </div>
+            <div class="time-row">
+                <span class="time-label" id="time-from-label">Час:</span>
+                <input type="time" class="time-input" id="time-start" aria-label="Початок">
+                <span class="time-label">—</span>
+                <input type="time" class="time-input" id="time-end" aria-label="Кінець">
+                <button type="button" class="btn-clear-time" id="clear-time-btn" onclick="clearTimeInputs()">Без часу</button>
+            </div>
         </form>
 
         <div class="presets-row">
@@ -546,19 +592,21 @@
         <div class="action-container">
             <button type="button" class="btn-clear" id="clear-btn" onclick="clearCompleted()">Очистити виконані</button>
             <a href="https://send.monobank.ua/jar/8VCdT8EKDc" target="_blank" rel="noopener noreferrer" class="btn-donate" id="donate-btn">
-                <img src="bg1.webp" alt="Бу-бу">
-                <span id="donate-text">💛 Копійка для Бу-бу</span>
+                <img src="bg1.png" alt="Бу-бу">
+                <span id="donate-text">💛 Копійка для проекту Бу-бу</span>
             </a>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=To-Do%20List%3A%20%D0%B7%D0%B2%D0%BE%D1%80%D0%BE%D1%82%D0%BD%D0%B8%D0%B9%20%D0%B7%D0%B2%27%D1%8F%D0%B7%D0%BE%D0%BA" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок · Замовлення · Пропозиції</a>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=Plan%20vykonannia%20zavdan%20Bu-bu" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок · Замовлення · Пропозиції</a>
         </div>
     </div>
 
     <script>
         const baseUi = {
-            mainTitle: "Список завдань Бу-бу",
+            mainTitle: "План виконання завдань Бу-бу",
             placeholder: "Нове завдання...",
             addBtn: "Додати",
             micTitle: "Голосове введення",
+            timeLabel: "Час:",
+            clearTimeBtn: "Без часу",
             presetPlaceholder: "⚡ Популярні шаблони завдань (100)",
             filterAll: "Усі",
             filterActive: "Активні",
@@ -566,18 +614,20 @@
             emptyMsg: "Завдань поки немає",
             deleteTitle: "Видалити",
             clearBtn: "Очистити виконані",
-            donateBtn: "💛 Копійка для Бу-бу",
+            donateBtn: "💛 Копійка для проекту Бу-бу",
             feedbackBtn: "✉️ Зворотний зв'язок · Замовлення · Пропозиції",
-            feedbackSubject: "To-Do List: зворотний зв'язок"
+            feedbackSubject: "План виконання завдань Бу-бу: зворотний зв'язок"
         };
 
         const translations = {
             uk: { ...baseUi },
             en: {
-                mainTitle: "Boo-boo's To-Do List",
+                mainTitle: "Boo-boo's Task Execution Plan",
                 placeholder: "New task...",
                 addBtn: "Add",
                 micTitle: "Voice input",
+                timeLabel: "Time:",
+                clearTimeBtn: "No time",
                 presetPlaceholder: "⚡ Popular Task Templates (100)",
                 filterAll: "All",
                 filterActive: "Active",
@@ -585,15 +635,17 @@
                 emptyMsg: "No tasks yet",
                 deleteTitle: "Delete",
                 clearBtn: "Clear completed",
-                donateBtn: "💛 Penny for Boo-boo",
+                donateBtn: "💛 Penny for Boo-boo project",
                 feedbackBtn: "✉️ Feedback · Orders · Suggestions",
-                feedbackSubject: "To-Do List: feedback"
+                feedbackSubject: "Boo-boo Task Plan: feedback"
             },
             pl: {
-                mainTitle: "Lista zadań Bu-bu",
+                mainTitle: "Plan realizacji zadań Bu-bu",
                 placeholder: "Nowe zadanie...",
                 addBtn: "Dodaj",
                 micTitle: "Wprowadzanie głosowe",
+                timeLabel: "Czas:",
+                clearTimeBtn: "Bez czasu",
                 presetPlaceholder: "⚡ Popularne szablony zadań (100)",
                 filterAll: "Wszystkie",
                 filterActive: "Aktywne",
@@ -601,15 +653,17 @@
                 emptyMsg: "Brak zadań",
                 deleteTitle: "Usuń",
                 clearBtn: "Wyczyść ukończone",
-                donateBtn: "💛 Grosz dla Bu-bu",
+                donateBtn: "💛 Grosz dla projektu Bu-bu",
                 feedbackBtn: "✉️ Kontakt · Zamówienia · Propozycje",
-                feedbackSubject: "To-Do List: kontakt"
+                feedbackSubject: "Plan zadań Bu-bu: kontakt"
             },
             de: {
-                mainTitle: "Bu-bus Aufgabenliste",
+                mainTitle: "Bu-bus Aufgabenplan",
                 placeholder: "Neue Aufgabe...",
                 addBtn: "Hinzufügen",
                 micTitle: "Spracheingabe",
+                timeLabel: "Zeit:",
+                clearTimeBtn: "Ohne Zeit",
                 presetPlaceholder: "⚡ Beliebte Aufgabenvorlagen (100)",
                 filterAll: "Alle",
                 filterActive: "Aktiv",
@@ -617,15 +671,17 @@
                 emptyMsg: "Noch keine Aufgaben",
                 deleteTitle: "Löschen",
                 clearBtn: "Erledigte löschen",
-                donateBtn: "💛 Cent für Bu-bu",
+                donateBtn: "💛 Cent für das Bu-bu-Projekt",
                 feedbackBtn: "✉️ Feedback · Bestellungen · Vorschläge",
-                feedbackSubject: "To-Do List: Feedback"
+                feedbackSubject: "Bu-bu Aufgabenplan: Feedback"
             },
             fr: {
-                mainTitle: "Liste de tâches de Bou-bou",
+                mainTitle: "Plan d'exécution des tâches Bou-bou",
                 placeholder: "Nouvelle tâche...",
                 addBtn: "Ajouter",
                 micTitle: "Dictée vocale",
+                timeLabel: "Heure :",
+                clearTimeBtn: "Sans heure",
                 presetPlaceholder: "⚡ Modèles de tâches populaires (100)",
                 filterAll: "Toutes",
                 filterActive: "Actives",
@@ -633,15 +689,17 @@
                 emptyMsg: "Aucune tâche pour le moment",
                 deleteTitle: "Supprimer",
                 clearBtn: "Effacer terminées",
-                donateBtn: "💛 Centime pour Bou-bou",
+                donateBtn: "💛 Centime pour le projet Bou-bou",
                 feedbackBtn: "✉️ Contact · Commandes · Suggestions",
-                feedbackSubject: "To-Do List : contact"
+                feedbackSubject: "Plan Bou-bou : contact"
             },
             es: {
-                mainTitle: "Lista de tareas de Bu-bu",
+                mainTitle: "Plan de ejecución de tareas Bu-bu",
                 placeholder: "Nueva tarea...",
                 addBtn: "Añadir",
                 micTitle: "Entrada de voz",
+                timeLabel: "Hora:",
+                clearTimeBtn: "Sin hora",
                 presetPlaceholder: "⚡ Plantillas de tareas populares (100)",
                 filterAll: "Todas",
                 filterActive: "Activas",
@@ -649,15 +707,17 @@
                 emptyMsg: "Aún no hay tareas",
                 deleteTitle: "Eliminar",
                 clearBtn: "Borrar completadas",
-                donateBtn: "💛 Centavo para Bu-bu",
+                donateBtn: "💛 Centavo para el proyecto Bu-bu",
                 feedbackBtn: "✉️ Contacto · Pedidos · Sugerencias",
-                feedbackSubject: "To-Do List: contacto"
+                feedbackSubject: "Plan Bu-bu: contacto"
             },
             it: {
-                mainTitle: "Lista attività di Bu-bu",
+                mainTitle: "Piano di esecuzione attività Bu-bu",
                 placeholder: "Nuova attività...",
                 addBtn: "Aggiungi",
                 micTitle: "Inserimento vocale",
+                timeLabel: "Ora:",
+                clearTimeBtn: "Senza ora",
                 presetPlaceholder: "⚡ Modelli di attività popolari (100)",
                 filterAll: "Tutte",
                 filterActive: "Attive",
@@ -665,9 +725,9 @@
                 emptyMsg: "Nessuna attività al momento",
                 deleteTitle: "Elimina",
                 clearBtn: "Pulisci completate",
-                donateBtn: "💛 Centesimo per Bu-bu",
+                donateBtn: "💛 Centesimo per il progetto Bu-bu",
                 feedbackBtn: "✉️ Contatti · Ordini · Suggerimenti",
-                feedbackSubject: "To-Do List: contatto"
+                feedbackSubject: "Piano Bu-bu: contatto"
             }
         };
 
@@ -741,8 +801,7 @@
         };
 
         function getPresetsForLang(lang) {
-            if (lang === "uk") return popularPresetsUk;
-            return popularPresetsEn;
+            return lang === "uk" ? popularPresetsUk : popularPresetsEn;
         }
 
         let currentLang = localStorage.getItem('todo_lang') || 'uk';
@@ -751,7 +810,7 @@
         let tasks = [];
 
         try {
-            tasks = JSON.parse(localStorage.getItem('todo_tasks_v1') || '[]');
+            tasks = JSON.parse(localStorage.getItem('todo_tasks_plan_v1') || '[]');
             if (!Array.isArray(tasks)) tasks = [];
         } catch (e) {
             tasks = [];
@@ -815,13 +874,33 @@
         }
 
         function saveTasks() {
-            localStorage.setItem('todo_tasks_v1', JSON.stringify(tasks));
+            localStorage.setItem('todo_tasks_plan_v1', JSON.stringify(tasks));
         }
 
-        function appendTask(text) {
+        function formatTimeRange(start, end) {
+            const s = (start || '').trim();
+            const e = (end || '').trim();
+            if (s && e) return `${s} — ${e}`;
+            if (s) return s;
+            if (e) return e;
+            return '';
+        }
+
+        function clearTimeInputs() {
+            document.getElementById('time-start').value = '';
+            document.getElementById('time-end').value = '';
+        }
+
+        function appendTask(text, startTime = '', endTime = '') {
             const clean = text.trim();
             if (!clean) return;
-            tasks.unshift({ id: Date.now() + Math.random(), text: clean, done: false });
+            const timeRange = formatTimeRange(startTime, endTime);
+            tasks.unshift({
+                id: Date.now() + Math.random(),
+                text: clean,
+                time: timeRange,
+                done: false
+            });
             saveTasks();
             renderTasks();
         }
@@ -829,14 +908,18 @@
         function addTask(e) {
             e.preventDefault();
             const input = document.getElementById('todo-input');
-            appendTask(input.value);
+            const startVal = document.getElementById('time-start').value;
+            const endVal = document.getElementById('time-end').value;
+            appendTask(input.value, startVal, endVal);
             input.value = '';
         }
 
         function addFromPreset() {
             const select = document.getElementById('preset-select');
             if (!select.value) return;
-            appendTask(select.value);
+            const startVal = document.getElementById('time-start').value;
+            const endVal = document.getElementById('time-end').value;
+            appendTask(select.value, startVal, endVal);
             select.value = '';
         }
 
@@ -917,12 +1000,23 @@
                     toggleTask(item.id);
                 };
 
+                const contentDiv = document.createElement('div');
+                contentDiv.className = 'todo-content';
+
+                if (item.time) {
+                    const timeSpan = document.createElement('span');
+                    timeSpan.className = 'todo-time';
+                    timeSpan.innerText = item.time;
+                    contentDiv.appendChild(timeSpan);
+                }
+
                 const span = document.createElement('span');
                 span.className = 'todo-text';
                 span.innerText = item.text;
+                contentDiv.appendChild(span);
 
                 mainDiv.appendChild(checkbox);
-                mainDiv.appendChild(span);
+                mainDiv.appendChild(contentDiv);
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
@@ -941,9 +1035,12 @@
         function updateTexts() {
             const t = translations[currentLang];
             document.documentElement.lang = currentLang;
+            document.title = t.mainTitle;
             document.getElementById('main-title').innerText = t.mainTitle;
             document.getElementById('todo-input').placeholder = t.placeholder;
             document.getElementById('add-btn').innerText = t.addBtn;
+            document.getElementById('time-from-label').innerText = t.timeLabel;
+            document.getElementById('clear-time-btn').innerText = t.clearTimeBtn;
             const micBtn = document.getElementById('mic-btn');
             micBtn.title = t.micTitle;
             micBtn.setAttribute('aria-label', t.micTitle);
