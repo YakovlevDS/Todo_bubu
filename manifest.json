@@ -1,6 +1,6 @@
 {
-  "name": "Minimal Voice To-Do",
-  "short_name": "Voice To-Do",
+  "name": "План БУ-БУ",
+  "short_name": "БУ-БУ",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",

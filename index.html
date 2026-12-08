@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>План виконання завдань Бу-бу</title>
+    <title>План БУ-БУ</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -510,6 +510,45 @@
             box-shadow: 0 0 18px var(--accent-color);
         }
 
+
+/* ===== v2: компактный layout, список 70-80% ===== */
+body{padding:8px;align-items:stretch;min-height:100dvh}
+.container{max-width:640px;margin:0 auto;height:calc(100dvh - 16px);padding:12px;border-radius:24px;display:flex;flex-direction:column;gap:8px}
+.topbar{display:flex;align-items:center;gap:6px}
+.topbar h1{flex:1;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.topbar select,.topbar button{padding:6px 8px;font-size:13px;border-radius:12px}
+.sticker-badge.sm{width:34px;height:34px;border-radius:12px}
+.progress{position:relative;height:16px;border-radius:10px;background:var(--item-bg);border:1px solid var(--item-border);overflow:hidden;flex-shrink:0}
+#progress-bar{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#a855f7,#34d399);transition:width .5s cubic-bezier(.4,1.4,.5,1)}
+#progress-text{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:800}
+.todo-list{flex:1;min-height:0;overflow-y:auto;margin:0;padding:2px 2px 2px 0;scrollbar-width:thin}
+.todo-item{padding:9px 12px;margin-bottom:7px;border-radius:14px}
+.todo-text{font-size:18px}
+.todo-item.in{animation:itemIn .35s cubic-bezier(.2,1.3,.4,1)}
+.todo-item.out{animation:itemOut .22s ease forwards}
+@keyframes itemIn{from{opacity:0;transform:translateY(-14px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes itemOut{to{opacity:0;transform:translateX(60px) scale(.9)}}
+.todo-item.done{transition:opacity .3s}
+.btn-delete{width:30px;height:30px;font-size:17px}
+.dock{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.dock .filter-row{display:grid;grid-template-columns:repeat(3,1fr) 42px;gap:6px;margin:0}
+.dock .filter-btn,.dock .btn-clear{padding:7px 4px;font-size:13px;border-radius:12px;box-shadow:none}
+.dock .btn-clear{padding:7px 0;font-size:16px}
+.dock .todo-form{margin:0;gap:6px}
+.dock .form-top-row{gap:6px}
+.dock .todo-input{padding:10px 12px;font-size:15px;border-radius:14px}
+.dock .btn-mic{width:42px;height:42px;font-size:17px;border-radius:14px}
+.dock .btn-add{padding:0;width:46px;height:42px;font-size:24px;border-radius:14px}
+.time-row{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.time-row .time-input{padding:6px 6px;font-size:13px;width:84px;border-radius:10px}
+.time-row .btn-clear-time{padding:6px 9px;font-size:13px;border-radius:10px}
+.time-row .presets-select{flex:1;min-width:0;padding:7px 8px;font-size:13px;border-radius:10px}
+.mini-links{display:flex;gap:6px}
+.mini-links a{flex:1;padding:7px;font-size:14px;border-radius:12px;margin:0;border-width:1px;animation-duration:3s}
+.btn-donate img{width:22px;height:22px;border-radius:8px}
+.btn-donate{gap:6px}
+#donate-text,#feedback-link span{display:none}
+@media(min-width:520px){#donate-text{display:inline;font-size:13px}.btn-feedback{font-size:13px}}
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation: none !important;
@@ -520,7 +559,9 @@
 </head>
 <body>
     <div class="container" id="main-card">
-        <div class="header-controls">
+        <div class="topbar">
+            <img src="dudu.png" alt="" class="sticker-badge sm">
+            <h1 id="main-title">План БУ-БУ</h1>
             <select id="lang-select" onchange="changeLanguage()">
                 <option value="uk">🇺🇦 UA</option>
                 <option value="en">🇬🇧 EN</option>
@@ -548,54 +589,37 @@
                 <option value="ko">🇰🇷 KO</option>
                 <option value="zh">🇨🇳 ZH</option>
             </select>
-            <div class="controls-right">
-                <button class="anim-toggle" id="anim-btn" onclick="toggleAnimation()" title="Toggle 3D Animations">3D</button>
-                <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">🌓</button>
-            </div>
+            <button class="anim-toggle" id="anim-btn" onclick="toggleAnimation()" title="3D">3D</button>
+            <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">🌓</button>
         </div>
-
-        <div class="title-row">
-            <img src="dudu.png" alt="Бу-бу" class="sticker-badge">
-            <h1 id="main-title">План виконання завдань Бу-бу</h1>
-            <img src="dudu.png" alt="Ду-ду" class="sticker-badge">
-        </div>
-
-        <form class="todo-form" onsubmit="addTask(event)">
-            <div class="form-top-row">
-                <input type="text" class="todo-input" id="todo-input" placeholder="Нове завдання..." required>
-                <button type="button" class="btn-mic" id="mic-btn" onclick="toggleVoiceInput()" title="Голосове введення" aria-label="Голосове введення">🎤</button>
-                <button type="submit" class="btn-add" id="add-btn">Додати</button>
-            </div>
-            <div class="time-row">
-                <span class="time-label" id="time-from-label">Час:</span>
-                <input type="time" class="time-input" id="time-start" aria-label="Початок">
-                <span class="time-label">—</span>
-                <input type="time" class="time-input" id="time-end" aria-label="Кінець">
-                <button type="button" class="btn-clear-time" id="clear-time-btn" onclick="clearTimeInputs()">Без часу</button>
-            </div>
-        </form>
-
-        <div class="presets-row">
-            <select class="presets-select" id="preset-select" onchange="addFromPreset()">
-                <option value="">⚡ Популярні шаблони завдань (100)</option>
-            </select>
-        </div>
-
-        <div class="filter-row">
-            <button type="button" class="filter-btn active" id="filter-all" onclick="setFilter('all')">Усі</button>
-            <button type="button" class="filter-btn" id="filter-active" onclick="setFilter('active')">Активні</button>
-            <button type="button" class="filter-btn" id="filter-done" onclick="setFilter('done')">Виконані</button>
-        </div>
-
+        <div class="progress"><div id="progress-bar"></div><span id="progress-text"></span></div>
         <ul class="todo-list" id="todo-list"></ul>
-
-        <div class="action-container">
-            <button type="button" class="btn-clear" id="clear-btn" onclick="clearCompleted()">Очистити виконані</button>
-            <a href="https://send.monobank.ua/jar/8VCdT8EKDc" target="_blank" rel="noopener noreferrer" class="btn-donate" id="donate-btn">
-                <img src="bubu.png" alt="Бу-бу">
-                <span id="donate-text">💛 Копійка для проекту Бу-бу</span>
-            </a>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=Plan%20vykonannia%20zavdan%20Bu-bu" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок · Замовлення · Пропозиції</a>
+        <div class="dock">
+            <div class="filter-row">
+                <button type="button" class="filter-btn active" id="filter-all" onclick="setFilter('all')">Усі</button>
+                <button type="button" class="filter-btn" id="filter-active" onclick="setFilter('active')">Активні</button>
+                <button type="button" class="filter-btn" id="filter-done" onclick="setFilter('done')">Виконані</button>
+                <button type="button" class="btn-clear" id="clear-btn" onclick="clearCompleted()">🧹</button>
+            </div>
+            <form class="todo-form" onsubmit="addTask(event)">
+                <div class="form-top-row">
+                    <input type="text" class="todo-input" id="todo-input" placeholder="Нове завдання..." required>
+                    <button type="button" class="btn-mic" id="mic-btn" onclick="toggleVoiceInput()">🎤</button>
+                    <button type="submit" class="btn-add" id="add-btn">+</button>
+                </div>
+                <div class="time-row">
+                    <span class="time-label" id="time-from-label">⏰</span>
+                    <input type="time" class="time-input" id="time-start">
+                    <span class="time-label">—</span>
+                    <input type="time" class="time-input" id="time-end">
+                    <button type="button" class="btn-clear-time" id="clear-time-btn" onclick="clearTimeInputs()">✕</button>
+                    <select class="presets-select" id="preset-select" onchange="addFromPreset()"><option value="">⚡</option></select>
+                </div>
+            </form>
+            <div class="mini-links">
+                <a href="https://send.monobank.ua/jar/8VCdT8EKDc" target="_blank" rel="noopener noreferrer" class="btn-donate" id="donate-btn"><img src="bubu.png" alt=""><span id="donate-text">💛</span></a>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️</a>
+            </div>
         </div>
     </div>
 
@@ -792,6 +816,13 @@
             "Set up workspace for tomorrow", "Review monthly goals", "Thank someone who helped", "Go to sleep on time"
         ];
 
+
+        const titlesByLang = {"uk": "План БУ-БУ", "en": "BU-BU Plan", "pl": "Plan BU-BU", "de": "BU-BU Plan", "fr": "Plan BOU-BOU", "es": "Plan BU-BU", "it": "Piano BU-BU", "pt": "Plano BU-BU", "ro": "Plan BU-BU", "cs": "Plán BU-BU", "sk": "Plán BU-BU", "bg": "План БУ-БУ", "hr": "Plan BU-BU", "sr": "План БУ-БУ", "hu": "BU-BU terv", "nl": "BU-BU Plan", "sv": "BU-BU Plan", "no": "BU-BU Plan", "da": "BU-BU Plan", "fi": "BU-BU Suunnitelma", "el": "Πλάνο BU-BU", "tr": "BU-BU Planı", "ja": "BU-BU プラン", "ko": "BU-BU 플랜", "zh": "BU-BU 计划"};
+        Object.keys(titlesByLang).forEach(c => { if (translations[c]) translations[c].mainTitle = titlesByLang[c]; });
+        // Шаблони: повні списки uk/en (100), для pl/de/fr/es/it — базові 10; інші мови — англійські
+        const presetsByLang = { uk: popularPresetsUk, en: popularPresetsEn, ...{"pl": ["Kupić zakupy na tydzień", "Poranna gimnastyka", "Sprawdzić pocztę", "Zapłacić rachunki", "Wypić 2 litry wody", "Zaplanować jutro", "Czytać książkę 30 minut", "Zrobić kopię zapasową", "Zadzwonić do rodziny", "Wyjść na spacer"], "de": ["Wocheneinkauf erledigen", "Morgengymnastik machen", "E-Mails prüfen", "Rechnungen bezahlen", "2 Liter Wasser trinken", "Morgen planen", "30 Minuten lesen", "Datensicherung machen", "Familie anrufen", "Spazieren gehen"], "fr": ["Faire les courses de la semaine", "Gym du matin", "Vérifier les e-mails", "Payer les factures", "Boire 2 litres d'eau", "Planifier demain", "Lire 30 minutes", "Sauvegarder les données", "Appeler la famille", "Faire une promenade"], "es": ["Hacer la compra semanal", "Ejercicio matutino", "Revisar el correo", "Pagar las facturas", "Beber 2 litros de agua", "Planificar mañana", "Leer 30 minutos", "Hacer copia de seguridad", "Llamar a la familia", "Dar un paseo"], "it": ["Fare la spesa settimanale", "Ginnastica mattutina", "Controllare la posta", "Pagare le bollette", "Bere 2 litri d'acqua", "Pianificare domani", "Leggere 30 minuti", "Fare il backup dei dati", "Chiamare la famiglia", "Fare una passeggiata"]} };
+        let lastAddedId = null;
+
         const speechLangMap = {
             uk: "uk-UA", en: "en-US", pl: "pl-PL", de: "de-DE", fr: "fr-FR",
             es: "es-ES", it: "it-IT", pt: "pt-PT", ro: "ro-RO", cs: "cs-CZ",
@@ -801,7 +832,7 @@
         };
 
         function getPresetsForLang(lang) {
-            return lang === "uk" ? popularPresetsUk : popularPresetsEn;
+            return presetsByLang[lang] || popularPresetsEn;
         }
 
         let currentLang = localStorage.getItem('todo_lang') || 'uk';
@@ -895,8 +926,10 @@
             const clean = text.trim();
             if (!clean) return;
             const timeRange = formatTimeRange(startTime, endTime);
+            const nid = Date.now() + Math.random();
+            lastAddedId = nid;
             tasks.unshift({
-                id: Date.now() + Math.random(),
+                id: nid,
                 text: clean,
                 time: timeRange,
                 done: false
@@ -930,9 +963,9 @@
         }
 
         function deleteTask(id) {
-            tasks = tasks.filter(item => item.id !== id);
-            saveTasks();
-            renderTasks();
+            const el = document.querySelector(`[data-id="${id}"]`);
+            const done = () => { tasks = tasks.filter(item => item.id !== id); saveTasks(); renderTasks(); };
+            if (el && !animDisabled) { el.classList.add('out'); setTimeout(done, 220); } else { done(); }
         }
 
         function clearCompleted() {
@@ -977,6 +1010,9 @@
                 return true;
             });
 
+            const total = tasks.length, dn = tasks.filter(x => x.done).length;
+            document.getElementById('progress-bar').style.width = (total ? dn / total * 100 : 0) + '%';
+            document.getElementById('progress-text').innerText = `${dn} / ${total}`;
             list.innerHTML = '';
             if (!filtered.length) {
                 list.innerHTML = `<div class="empty-msg">${t.emptyMsg}</div>`;
@@ -985,7 +1021,8 @@
 
             filtered.forEach(item => {
                 const li = document.createElement('li');
-                li.className = `todo-item ${item.done ? 'done' : ''}`;
+                li.className = `todo-item ${item.done ? 'done' : ''} ${item.id === lastAddedId ? 'in' : ''}`;
+                li.dataset.id = item.id;
 
                 const mainDiv = document.createElement('div');
                 mainDiv.className = 'todo-main';
@@ -1038,20 +1075,21 @@
             document.title = t.mainTitle;
             document.getElementById('main-title').innerText = t.mainTitle;
             document.getElementById('todo-input').placeholder = t.placeholder;
-            document.getElementById('add-btn').innerText = t.addBtn;
-            document.getElementById('time-from-label').innerText = t.timeLabel;
-            document.getElementById('clear-time-btn').innerText = t.clearTimeBtn;
+            document.getElementById('add-btn').title = t.addBtn;
+            document.getElementById('time-from-label').title = t.timeLabel;
+            document.getElementById('clear-time-btn').title = t.clearTimeBtn;
             const micBtn = document.getElementById('mic-btn');
             micBtn.title = t.micTitle;
             micBtn.setAttribute('aria-label', t.micTitle);
             document.getElementById('filter-all').innerText = t.filterAll;
             document.getElementById('filter-active').innerText = t.filterActive;
             document.getElementById('filter-done').innerText = t.filterDone;
-            document.getElementById('clear-btn').innerText = t.clearBtn;
-            document.getElementById('donate-text').innerText = t.donateBtn;
+            document.getElementById('clear-btn').title = t.clearBtn;
+            document.getElementById('donate-text').innerText = t.donateBtn.replace(/^\S+\s/, '');
+            document.getElementById('donate-btn').title = t.donateBtn;
 
             const fb = document.getElementById('feedback-link');
-            fb.innerText = t.feedbackBtn;
+            fb.title = t.feedbackBtn;
             fb.href = `https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=${encodeURIComponent(t.feedbackSubject)}`;
 
             populatePresets();

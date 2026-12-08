@@ -1,8 +1,11 @@
-const CACHE_NAME = "voice-todo-pwa-v1";
+const CACHE_NAME = "bubu-plan-v2";
 const ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./bg.jpg",
+  "./bubu.png",
+  "./dudu.png"
 ];
 
 self.addEventListener("install", (event) => {
