@@ -4,62 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>План Бу-бу</title>
+    <title>План виконання завдань Бу-бу</title>
     <style>
         :root {
             --bg-color: #0f172a;
-            --card-bg: rgba(15, 23, 42, 0.34);
-            --card-border: rgba(255, 255, 255, 0.25);
-            --item-bg: rgba(255, 255, 255, 0.18);
-            --item-border: rgba(255, 255, 255, 0.3);
+            --card-bg: rgba(15, 23, 42, 0.36);
+            --card-border: rgba(255, 255, 255, 0.24);
+            --item-bg: rgba(255, 255, 255, 0.16);
+            --item-border: rgba(255, 255, 255, 0.28);
             --text-main: #ffffff;
-            --text-secondary: #f8fafc;
+            --text-secondary: #f1f5f9;
             --accent-color: #38bdf8;
-            --status-off-bg: rgba(220, 38, 38, 0.9);
+            --status-off-bg: rgba(220, 38, 38, 0.88);
             --status-off-border: #ef4444;
             --donate-bg: rgba(15, 23, 42, 0.52);
             --donate-border: #eab308;
             --donate-text: #fde047;
-            --shadow-color: rgba(0, 0, 0, 0.72);
+            --shadow-color: rgba(0, 0, 0, 0.75);
         }
 
         [data-theme="light"] {
             --bg-color: #f8fafc;
-            --card-bg: rgba(255, 255, 255, 0.48);
+            --card-bg: rgba(255, 255, 255, 0.45);
             --card-border: rgba(15, 23, 42, 0.18);
-            --item-bg: rgba(255, 255, 255, 0.76);
+            --item-bg: rgba(255, 255, 255, 0.72);
             --item-border: rgba(15, 23, 42, 0.16);
             --text-main: #0f172a;
             --text-secondary: #1e293b;
             --accent-color: #0284c7;
             --status-off-bg: rgba(190, 18, 60, 0.92);
             --status-off-border: #9f1239;
-            --donate-bg: rgba(255, 255, 255, 0.72);
+            --donate-bg: rgba(255, 255, 255, 0.68);
             --donate-border: #d97706;
             --donate-text: #92400e;
-            --shadow-color: rgba(0, 0, 0, 0.16);
+            --shadow-color: rgba(0, 0, 0, 0.18);
         }
 
         * {
             box-sizing: border-box;
         }
 
-        html, body {
-            min-height: 100vh;
-            margin: 0;
-        }
-
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
             padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
+            min-height: 100vh;
             background-color: var(--bg-color);
-            background-image: linear-gradient(rgba(8, 12, 24, 0.28), rgba(8, 12, 24, 0.28)), url('bg.webp');
+            background-image: linear-gradient(rgba(8, 12, 24, 0.32), rgba(8, 12, 24, 0.32)), url('bg.webp');
             background-size: cover;
             background-position: center 20%;
-            background-repeat: no-repeat;
             background-attachment: fixed;
             color: var(--text-main);
             -webkit-font-smoothing: antialiased;
@@ -68,7 +64,7 @@
         }
 
         [data-theme="light"] body {
-            background-image: linear-gradient(rgba(248, 250, 252, 0.32), rgba(248, 250, 252, 0.32)), url('bg.webp');
+            background-image: linear-gradient(rgba(248, 250, 252, 0.35), rgba(248, 250, 252, 0.35)), url('bg.webp');
         }
 
         .container {
@@ -76,8 +72,8 @@
             width: 100%;
             max-width: 580px;
             background: var(--card-bg);
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
             padding: 28px;
             border-radius: 30px;
             border: 1px solid var(--card-border);
@@ -118,7 +114,7 @@
             padding: 10px 14px;
             border-radius: 16px;
             border: 1px solid var(--card-border);
-            background: rgba(15, 23, 42, 0.45);
+            background: rgba(15, 23, 42, 0.42);
             color: var(--text-main);
             font-weight: 700;
             cursor: pointer;
@@ -128,7 +124,7 @@
         [data-theme="light"] select,
         [data-theme="light"] button,
         [data-theme="light"] input[type="time"] {
-            background: rgba(255, 255, 255, 0.72);
+            background: rgba(255, 255, 255, 0.65);
         }
 
         select option {
@@ -145,52 +141,24 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 14px;
+            gap: 12px;
             margin: 0 0 18px 0;
-            flex-wrap: wrap;
         }
 
-        .sticker-chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 5px 10px 5px 6px;
-            border-radius: 999px;
-            background: rgba(15, 23, 42, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
-            flex-shrink: 0;
-        }
-
-        [data-theme="light"] .sticker-chip {
-            background: rgba(255, 255, 255, 0.78);
-            border-color: rgba(15, 23, 42, 0.16);
-        }
-
-        .sticker-img {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
+        .sticker-badge {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
             object-fit: cover;
-            display: block;
-            border: 1.5px solid rgba(255, 255, 255, 0.65);
-        }
-
-        .sticker-img.dudu-variant {
-            filter: hue-rotate(24deg) saturate(1.12);
-        }
-
-        .sticker-label {
-            font-size: 13px;
-            font-weight: 800;
-            color: var(--text-main);
-            padding-right: 2px;
+            border: 2px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+            flex-shrink: 0;
         }
 
         h1 {
             text-align: center;
             margin: 0;
-            font-size: 28px;
+            font-size: 26px;
             font-weight: 900;
             text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
         }
@@ -213,7 +181,7 @@
             padding: 14px 16px;
             border-radius: 16px;
             border: 1px solid var(--card-border);
-            background: rgba(255, 255, 255, 0.18);
+            background: rgba(255, 255, 255, 0.16);
             color: var(--text-main);
             font-size: 16px;
             font-weight: 600;
@@ -222,7 +190,7 @@
         }
 
         [data-theme="light"] .todo-input {
-            background: rgba(255, 255, 255, 0.78);
+            background: rgba(255, 255, 255, 0.75);
         }
 
         .todo-input::placeholder {
@@ -350,7 +318,7 @@
             border-radius: 18px;
             background: var(--item-bg);
             border: 1px solid var(--item-border);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
         }
 
         .todo-main {
@@ -393,7 +361,7 @@
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
-            filter: drop-shadow(0 2px 8px rgba(56, 189, 248, 0.35));
+            filter: drop-shadow(0 2px 8px rgba(56, 189, 248, 0.4));
         }
 
         [data-theme="light"] .todo-text {
@@ -491,14 +459,14 @@
             border-radius: 18px;
             font-weight: 900;
             border: 2px solid var(--donate-border);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
             transition: all 0.3s ease;
         }
 
         .btn-donate img {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
             object-fit: cover;
             flex-shrink: 0;
         }
@@ -533,7 +501,7 @@
         }
 
         [data-theme="light"] .btn-feedback {
-            background: rgba(255, 255, 255, 0.72);
+            background: rgba(255, 255, 255, 0.68);
             color: #0f172a;
         }
 
@@ -587,15 +555,9 @@
         </div>
 
         <div class="title-row">
-            <div class="sticker-chip">
-                <img src="bg1.png" alt="Бу-бу" class="sticker-img">
-                <span class="sticker-label" id="bubu-label">Бу-бу</span>
-            </div>
-            <h1 id="main-title">План Бу-бу</h1>
-            <div class="sticker-chip">
-                <img src="bg1.png" alt="Ду-ду" class="sticker-img dudu-variant">
-                <span class="sticker-label" id="dudu-label">Ду-ду</span>
-            </div>
+            <img src="bg1.png" alt="Бу-бу" class="sticker-badge">
+            <h1 id="main-title">План виконання завдань Бу-бу</h1>
+            <img src="bg1.png" alt="Ду-ду" class="sticker-badge">
         </div>
 
         <form class="todo-form" onsubmit="addTask(event)">
@@ -633,15 +595,13 @@
                 <img src="bg1.png" alt="Бу-бу">
                 <span id="donate-text">💛 Копійка для проекту Бу-бу</span>
             </a>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=Plan%20Bu-bu" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок · Замовлення · Пропозиції</a>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=Plan%20vykonannia%20zavdan%20Bu-bu" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок · Замовлення · Пропозиції</a>
         </div>
     </div>
 
     <script>
         const baseUi = {
-            mainTitle: "План Бу-бу",
-            bubuLabel: "Бу-бу",
-            duduLabel: "Ду-ду",
+            mainTitle: "План виконання завдань Бу-бу",
             placeholder: "Нове завдання...",
             addBtn: "Додати",
             micTitle: "Голосове введення",
@@ -656,15 +616,13 @@
             clearBtn: "Очистити виконані",
             donateBtn: "💛 Копійка для проекту Бу-бу",
             feedbackBtn: "✉️ Зворотний зв'язок · Замовлення · Пропозиції",
-            feedbackSubject: "План Бу-бу: зворотний зв'язок"
+            feedbackSubject: "План виконання завдань Бу-бу: зворотний зв'язок"
         };
 
         const translations = {
             uk: { ...baseUi },
             en: {
-                mainTitle: "Boo-boo Plan",
-                bubuLabel: "Boo-boo",
-                duduLabel: "Du-du",
+                mainTitle: "Boo-boo's Task Execution Plan",
                 placeholder: "New task...",
                 addBtn: "Add",
                 micTitle: "Voice input",
@@ -679,12 +637,10 @@
                 clearBtn: "Clear completed",
                 donateBtn: "💛 Penny for Boo-boo project",
                 feedbackBtn: "✉️ Feedback · Orders · Suggestions",
-                feedbackSubject: "Boo-boo Plan: feedback"
+                feedbackSubject: "Boo-boo Task Plan: feedback"
             },
             pl: {
-                mainTitle: "Plan Bu-bu",
-                bubuLabel: "Bu-bu",
-                duduLabel: "Du-du",
+                mainTitle: "Plan realizacji zadań Bu-bu",
                 placeholder: "Nowe zadanie...",
                 addBtn: "Dodaj",
                 micTitle: "Wprowadzanie głosowe",
@@ -699,12 +655,10 @@
                 clearBtn: "Wyczyść ukończone",
                 donateBtn: "💛 Grosz dla projektu Bu-bu",
                 feedbackBtn: "✉️ Kontakt · Zamówienia · Propozycje",
-                feedbackSubject: "Plan Bu-bu: kontakt"
+                feedbackSubject: "Plan zadań Bu-bu: kontakt"
             },
             de: {
-                mainTitle: "Bu-bu-Plan",
-                bubuLabel: "Bu-bu",
-                duduLabel: "Du-du",
+                mainTitle: "Bu-bus Aufgabenplan",
                 placeholder: "Neue Aufgabe...",
                 addBtn: "Hinzufügen",
                 micTitle: "Spracheingabe",
@@ -719,12 +673,10 @@
                 clearBtn: "Erledigte löschen",
                 donateBtn: "💛 Cent für das Bu-bu-Projekt",
                 feedbackBtn: "✉️ Feedback · Bestellungen · Vorschläge",
-                feedbackSubject: "Bu-bu-Plan: Feedback"
+                feedbackSubject: "Bu-bu Aufgabenplan: Feedback"
             },
             fr: {
-                mainTitle: "Plan Bou-bou",
-                bubuLabel: "Bou-bou",
-                duduLabel: "Dou-dou",
+                mainTitle: "Plan d'exécution des tâches Bou-bou",
                 placeholder: "Nouvelle tâche...",
                 addBtn: "Ajouter",
                 micTitle: "Dictée vocale",
@@ -742,9 +694,7 @@
                 feedbackSubject: "Plan Bou-bou : contact"
             },
             es: {
-                mainTitle: "Plan Bu-bu",
-                bubuLabel: "Bu-bu",
-                duduLabel: "Du-du",
+                mainTitle: "Plan de ejecución de tareas Bu-bu",
                 placeholder: "Nueva tarea...",
                 addBtn: "Añadir",
                 micTitle: "Entrada de voz",
@@ -762,9 +712,7 @@
                 feedbackSubject: "Plan Bu-bu: contacto"
             },
             it: {
-                mainTitle: "Piano Bu-bu",
-                bubuLabel: "Bu-bu",
-                duduLabel: "Du-du",
+                mainTitle: "Piano di esecuzione attività Bu-bu",
                 placeholder: "Nuova attività...",
                 addBtn: "Aggiungi",
                 micTitle: "Inserimento vocale",
@@ -862,7 +810,7 @@
         let tasks = [];
 
         try {
-            tasks = JSON.parse(localStorage.getItem('todo_tasks_plan_bubu_v1') || '[]');
+            tasks = JSON.parse(localStorage.getItem('todo_tasks_plan_v1') || '[]');
             if (!Array.isArray(tasks)) tasks = [];
         } catch (e) {
             tasks = [];
@@ -926,7 +874,7 @@
         }
 
         function saveTasks() {
-            localStorage.setItem('todo_tasks_plan_bubu_v1', JSON.stringify(tasks));
+            localStorage.setItem('todo_tasks_plan_v1', JSON.stringify(tasks));
         }
 
         function formatTimeRange(start, end) {
@@ -1089,8 +1037,6 @@
             document.documentElement.lang = currentLang;
             document.title = t.mainTitle;
             document.getElementById('main-title').innerText = t.mainTitle;
-            document.getElementById('bubu-label').innerText = t.bubuLabel;
-            document.getElementById('dudu-label').innerText = t.duduLabel;
             document.getElementById('todo-input').placeholder = t.placeholder;
             document.getElementById('add-btn').innerText = t.addBtn;
             document.getElementById('time-from-label').innerText = t.timeLabel;
