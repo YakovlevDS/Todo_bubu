@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#0f172a">
-    <title>Бу-бу</title>
+    <title>План Бу-бу</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -147,6 +147,7 @@
             justify-content: center;
             gap: 14px;
             margin: 0 0 18px 0;
+            flex-wrap: wrap;
         }
 
         .sticker-chip {
@@ -590,7 +591,7 @@
                 <img src="bg1.png" alt="Бу-бу" class="sticker-img">
                 <span class="sticker-label" id="bubu-label">Бу-бу</span>
             </div>
-            <h1 id="main-title">Бу-бу</h1>
+            <h1 id="main-title">План Бу-бу</h1>
             <div class="sticker-chip">
                 <img src="bg1.png" alt="Ду-ду" class="sticker-img dudu-variant">
                 <span class="sticker-label" id="dudu-label">Ду-ду</span>
@@ -632,13 +633,13 @@
                 <img src="bg1.png" alt="Бу-бу">
                 <span id="donate-text">💛 Копійка для проекту Бу-бу</span>
             </a>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=Bu-bu" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок · Замовлення · Пропозиції</a>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=1y3yyy@gmail.com&su=Plan%20Bu-bu" target="_blank" rel="noopener noreferrer" class="btn-feedback" id="feedback-link">✉️ Зворотний зв'язок · Замовлення · Пропозиції</a>
         </div>
     </div>
 
     <script>
         const baseUi = {
-            mainTitle: "Бу-бу",
+            mainTitle: "План Бу-бу",
             bubuLabel: "Бу-бу",
             duduLabel: "Ду-ду",
             placeholder: "Нове завдання...",
@@ -655,13 +656,13 @@
             clearBtn: "Очистити виконані",
             donateBtn: "💛 Копійка для проекту Бу-бу",
             feedbackBtn: "✉️ Зворотний зв'язок · Замовлення · Пропозиції",
-            feedbackSubject: "Бу-бу: зворотний зв'язок"
+            feedbackSubject: "План Бу-бу: зворотний зв'язок"
         };
 
         const translations = {
             uk: { ...baseUi },
             en: {
-                mainTitle: "Boo-boo",
+                mainTitle: "Boo-boo Plan",
                 bubuLabel: "Boo-boo",
                 duduLabel: "Du-du",
                 placeholder: "New task...",
@@ -678,10 +679,10 @@
                 clearBtn: "Clear completed",
                 donateBtn: "💛 Penny for Boo-boo project",
                 feedbackBtn: "✉️ Feedback · Orders · Suggestions",
-                feedbackSubject: "Boo-boo: feedback"
+                feedbackSubject: "Boo-boo Plan: feedback"
             },
             pl: {
-                mainTitle: "Bu-bu",
+                mainTitle: "Plan Bu-bu",
                 bubuLabel: "Bu-bu",
                 duduLabel: "Du-du",
                 placeholder: "Nowe zadanie...",
@@ -698,10 +699,10 @@
                 clearBtn: "Wyczyść ukończone",
                 donateBtn: "💛 Grosz dla projektu Bu-bu",
                 feedbackBtn: "✉️ Kontakt · Zamówienia · Propozycje",
-                feedbackSubject: "Bu-bu: kontakt"
+                feedbackSubject: "Plan Bu-bu: kontakt"
             },
             de: {
-                mainTitle: "Bu-bu",
+                mainTitle: "Bu-bu-Plan",
                 bubuLabel: "Bu-bu",
                 duduLabel: "Du-du",
                 placeholder: "Neue Aufgabe...",
@@ -718,10 +719,10 @@
                 clearBtn: "Erledigte löschen",
                 donateBtn: "💛 Cent für das Bu-bu-Projekt",
                 feedbackBtn: "✉️ Feedback · Bestellungen · Vorschläge",
-                feedbackSubject: "Bu-bu: Feedback"
+                feedbackSubject: "Bu-bu-Plan: Feedback"
             },
             fr: {
-                mainTitle: "Bou-bou",
+                mainTitle: "Plan Bou-bou",
                 bubuLabel: "Bou-bou",
                 duduLabel: "Dou-dou",
                 placeholder: "Nouvelle tâche...",
@@ -738,10 +739,10 @@
                 clearBtn: "Effacer terminées",
                 donateBtn: "💛 Centime pour le projet Bou-bou",
                 feedbackBtn: "✉️ Contact · Commandes · Suggestions",
-                feedbackSubject: "Bou-bou : contact"
+                feedbackSubject: "Plan Bou-bou : contact"
             },
             es: {
-                mainTitle: "Bu-bu",
+                mainTitle: "Plan Bu-bu",
                 bubuLabel: "Bu-bu",
                 duduLabel: "Du-du",
                 placeholder: "Nueva tarea...",
@@ -758,10 +759,10 @@
                 clearBtn: "Borrar completadas",
                 donateBtn: "💛 Centavo para el proyecto Bu-bu",
                 feedbackBtn: "✉️ Contacto · Pedidos · Sugerencias",
-                feedbackSubject: "Bu-bu: contacto"
+                feedbackSubject: "Plan Bu-bu: contacto"
             },
             it: {
-                mainTitle: "Bu-bu",
+                mainTitle: "Piano Bu-bu",
                 bubuLabel: "Bu-bu",
                 duduLabel: "Du-du",
                 placeholder: "Nuova attività...",
@@ -778,7 +779,7 @@
                 clearBtn: "Pulisci completate",
                 donateBtn: "💛 Centesimo per il progetto Bu-bu",
                 feedbackBtn: "✉️ Contatti · Ordini · Suggerimenti",
-                feedbackSubject: "Bu-bu: contatto"
+                feedbackSubject: "Piano Bu-bu: contatto"
             }
         };
 
@@ -861,7 +862,7 @@
         let tasks = [];
 
         try {
-            tasks = JSON.parse(localStorage.getItem('todo_tasks_bubu_v1') || '[]');
+            tasks = JSON.parse(localStorage.getItem('todo_tasks_plan_bubu_v1') || '[]');
             if (!Array.isArray(tasks)) tasks = [];
         } catch (e) {
             tasks = [];
@@ -925,7 +926,7 @@
         }
 
         function saveTasks() {
-            localStorage.setItem('todo_tasks_bubu_v1', JSON.stringify(tasks));
+            localStorage.setItem('todo_tasks_plan_bubu_v1', JSON.stringify(tasks));
         }
 
         function formatTimeRange(start, end) {
